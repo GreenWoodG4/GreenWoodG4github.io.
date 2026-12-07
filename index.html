@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сергей и Катерина</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #f6f1ea;
+    color: #3b3a36;
+    min-height: 100vh;
+    padding: 24px;
+    overflow-x: hidden;
+  }
+  .card {
+    position: relative;
+    z-index: 2;
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+    background: #fffdf9;
+    border: 1px solid #d9cfc0;
+    border-radius: 16px;
+    padding: 40px 28px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+  }
+  .lang { margin-bottom: 28px; }
+  .lang button {
+    background: none;
+    border: 1px solid #b8a98f;
+    color: #6b5e48;
+    padding: 6px 14px;
+    margin: 0 4px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .lang button.active { background: #b8a98f; color: #fff; }
+  .small { letter-spacing: 3px; text-transform: uppercase; font-size: 13px; color: #8a7d68; }
+  h1 { font-size: 40px; font-weight: normal; margin: 18px 0; color: #5a4d38; }
+  h2 { font-size: 24px; font-weight: normal; color: #5a4d38; margin-bottom: 16px; }
+  .invite { font-size: 18px; margin-bottom: 28px; }
+  .divider { width: 60px; height: 1px; background: #b8a98f; margin: 32px auto; }
+  .date { font-size: 26px; margin-bottom: 6px; }
+  .time { font-size: 18px; color: #6b5e48; margin-bottom: 24px; }
+  .place { font-size: 18px; line-height: 1.5; margin-bottom: 28px; }
+  .btn {
+    display: inline-block;
+    background: #8a7d68;
+    color: #fff;
+    text-decoration: none;
+    padding: 14px 28px;
+    border-radius: 30px;
+    font-size: 16px;
+    margin: 4px;
+  }
+  .btn:hover { background: #6b5e48; }
+  .btn.light { background: none; color: #6b5e48; border: 1px solid #b8a98f; }
+  .btn.light:hover { background: #f1ebe0; }
+
+  /* Таймер */
+  .countdown { display: flex; justify-content: center; gap: 10px; margin: 8px 0 0; }
+  .countdown div {
+    background: #f6f1ea;
+    border: 1px solid #d9cfc0;
+    border-radius: 12px;
+    padding: 12px 8px;
+    min-width: 70px;
+  }
+  .countdown b { display: block; font-size: 28px; font-weight: normal; color: #5a4d38; }
+  .countdown span { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #8a7d68; }
+
+  /* Фото */
+  .photos { display: flex; flex-direction: column; gap: 14px; }
+  .photos img {
+    width: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+    max-height: 380px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .photos img.show { opacity: 1; transform: translateY(0); }
+
+  /* Меню */
+  .menu-item { margin-bottom: 18px; }
+  .menu-item h3 { font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: #8a7d68; font-weight: normal; margin-bottom: 4px; }
+  .menu-item p { font-size: 17px; line-height: 1.5; }
+
+  /* Шарики */
+  .balloon {
+    position: fixed;
+    bottom: -140px;
+    width: 54px;
+    height: 68px;
+    border-radius: 50% 50% 48% 48%;
+    z-index: 1;
+    opacity: 0.85;
+    animation-name: floatUp;
+    animation-timing-function: ease-in;
+    animation-iteration-count: infinite;
+    pointer-events: none;
+  }
+  .balloon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 1px;
+    height: 50px;
+    background: rgba(90,77,56,0.4);
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) translateX(0); }
+    50%  { transform: translateY(-60vh) translateX(18px); }
+    100% { transform: translateY(-130vh) translateX(-12px); }
+  }
+
+  /* Конфетти */
+  #confetti {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Кнопка музыки */
+  #music-btn {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2px solid #fffdf9;
+    background: #8a7d68;
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    z-index: 10;
+  }
+  #music-btn.off { background: #b9b2a4; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="card">
+  <div class="lang">
+    <button id="btn-ru" class="active" onclick="setLang('ru')">Русский</button>
+    <button id="btn-uk" onclick="setLang('uk')">Українська</button>
+  </div>
+
+  <p class="small" id="t-top"></p>
+  <h1 id="t-names"></h1>
+  <p class="invite" id="t-invite"></p>
+
+  <div class="divider"></div>
+
+  <p class="date" id="t-date"></p>
+  <p class="time" id="t-time"></p>
+
+  <div class="countdown">
+    <div><b id="c-d">0</b><span id="l-d"></span></div>
+    <div><b id="c-h">0</b><span id="l-h"></span></div>
+    <div><b id="c-m">0</b><span id="l-m"></span></div>
+    <div><b id="c-s">0</b><span id="l-s"></span></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2 id="t-photos"></h2>
+  <div class="photos">
+    <img src="foto1.jpg" alt="">
+    <img src="foto2.jpg" alt="">
+    <img src="foto3.jpg" alt="">
+  </div>
+
+  <div class="divider"></div>
+
+  <p class="place" id="t-place"></p>
+  <a class="btn light" id="t-route" target="_blank" rel="noopener"
+     href="https://www.google.com/maps/dir/?api=1&destination=Las+Papiernia+Stanis%C5%82aw%C3%B3w"></a>
+
+  <div class="divider"></div>
+
+  <h2 id="t-menu-title"></h2>
+  <div id="menu">
+    <div class="menu-item"><h3 id="m1-t"></h3><p id="m1-p"></p></div>
+    <div class="menu-item"><h3 id="m2-t"></h3><p id="m2-p"></p></div>
+    <div class="menu-item"><h3 id="m3-t"></h3><p id="m3-p"></p></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2 id="t-rsvp-title"></h2>
+  <p class="invite" id="t-rsvp-text"></p>
+  <a class="btn" id="t-rsvp" target="_blank" rel="noopener" href="ВСТАВЬТЕ_ССЫЛКУ"></a>
+</div>
+
+<audio id="music" src="music.mp3" loop preload="auto"></audio>
+<button id="music-btn" class="off" onclick="toggleMusic()" aria-label="Music">♪</button>
+
+<script>
+  var text = {
+    ru: {
+      title: 'Сергей и Катерина',
+      top: 'Свадебное приглашение',
+      names: 'Сергей & Катерина',
+      invite: 'Сергей и Катерина приглашают вас на свадьбу',
+      date: '10 июля 2027',
+      time: 'Церемония начнётся в 15:00',
+      place: 'Las Papiernia, Dom Tyrol<br>Станиславув, близ Варшавы',
+      route: 'Проложить маршрут',
+      d: 'дней', h: 'часов', m: 'минут', s: 'секунд',
+      photos: 'Наша история',
+      menuTitle: 'Меню',
+      m1t: 'Закуски', m1p: 'Будет уточнено',
+      m2t: 'Горячее', m2p: 'Будет уточнено',
+      m3t: 'Десерт', m3p: 'Будет уточнено',
+      rsvpTitle: 'Подтверждение прихода',
+      rsvpText: 'Пожалуйста, сообщите нам, сможете ли вы прийти',
+      rsvp: 'Подтвердить приход'
+    },
+    uk: {
+      title: 'Сергій і Катерина',
+      top: 'Весільне запрошення',
+      names: 'Сергій & Катерина',
+      invite: 'Сергій і Катерина запрошують вас на весілля',
+      date: '10 липня 2027',
+      time: 'Церемонія розпочнеться о 15:00',
+      place: 'Las Papiernia, Dom Tyrol<br>Станіславув, поблизу Варшави',
+      route: 'Прокласти маршрут',
+      d: 'днів', h: 'годин', m: 'хвилин', s: 'секунд',
+      photos: 'Наша історія',
+      menuTitle: 'Меню',
+      m1t: 'Закуски', m1p: 'Буде уточнено',
+      m2t: 'Гаряче', m2p: 'Буде уточнено',
+      m3t: 'Десерт', m3p: 'Буде уточнено',
+      rsvpTitle: 'Підтвердження приходу',
+      rsvpText: 'Будь ласка, повідомте нам, чи зможете ви прийти',
+      rsvp: 'Підтвердити прихід'
+    }
+  };
+
+  function setLang(l) {
+    var t = text[l];
+    document.documentElement.lang = l;
+    document.title = t.title;
+    var ids = {
+      't-top': t.top, 't-names': t.names, 't-invite': t.invite,
+      't-date': t.date, 't-time': t.time, 't-route': t.route,
+      'l-d': t.d, 'l-h': t.h, 'l-m': t.m, 'l-s': t.s,
+      't-photos': t.photos, 't-menu-title': t.menuTitle,
+      'm1-t': t.m1t, 'm1-p': t.m1p, 'm2-t': t.m2t, 'm2-p': t.m2p,
+      'm3-t': t.m3t, 'm3-p': t.m3p,
+      't-rsvp-title': t.rsvpTitle, 't-rsvp-text': t.rsvpText, 't-rsvp': t.rsvp
+    };
+    for (var id in ids) { document.getElementById(id).textContent = ids[id]; }
+    document.getElementById('t-place').innerHTML = t.place;
+    document.getElementById('btn-ru').className = (l === 'ru') ? 'active' : '';
+    document.getElementById('btn-uk').className = (l === 'uk') ? 'active' : '';
+  }
+
+  function toggleMusic() {
+    var a = document.getElementById('music');
+    var b = document.getElementById('music-btn');
+    if (a.paused) { a.play(); b.className = ''; }
+    else { a.pause(); b.className = 'off'; }
+  }
+
+  // Обратный отсчёт до 10 июля 2027, 15:00 (по времени устройства гостя)
+  var weddingDate = new Date(2027, 6, 10, 15, 0, 0).getTime();
+  function tick() {
+    var diff = weddingDate - Date.now();
+    if (diff < 0) diff = 0;
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor((diff % 86400000) / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    var s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('c-d').textContent = d;
+    document.getElementById('c-h').textContent = h;
+    document.getElementById('c-m').textContent = m;
+    document.getElementById('c-s').textContent = s;
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // Фото плавно появляются при прокрутке
+  var imgs = document.querySelectorAll('.photos img');
+  function revealPhotos() {
+    for (var i = 0; i < imgs.length; i++) {
+      var r = imgs[i].getBoundingClientRect();
+      if (r.top < window.innerHeight - 40) imgs[i].className = 'show';
+    }
+  }
+  window.addEventListener('scroll', revealPhotos);
+  window.addEventListener('load', revealPhotos);
+  revealPhotos();
+
+  // Шарики
+  var colors = ['#e8c4c4', '#d9c6a5', '#c9d5c0', '#e6d7ef', '#f2dfb5', '#cfdde6'];
+  for (var i = 0; i < 10; i++) {
+    var b = document.createElement('div');
+    b.className = 'balloon';
+    b.style.left = (Math.random() * 92) + 'vw';
+    b.style.background = colors[i % colors.length];
+    b.style.animationDuration = (12 + Math.random() * 10) + 's';
+    b.style.animationDelay = (Math.random() * 10) + 's';
+    document.body.appendChild(b);
+  }
+
+  // Конфетти: короткий залп примерно на 3,5 секунды
+  (function () {
+    var canvas = document.getElementById('confetti');
+    var ctx = canvas.getContext('2d');
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+
+    var palette = ['#d9b36a', '#e8a9a9', '#f6e3b4', '#b8a98f', '#ffffff', '#c9d5c0'];
+    var pieces = [];
+    for (var i = 0; i < 140; i++) {
+      var fromLeft = i % 2 === 0;
+      pieces.push({
+        x: fromLeft ? 0 : canvas.width,
+        y: canvas.height * 0.75,
+        vx: (fromLeft ? 1 : -1) * (4 + Math.random() * 9),
+        vy: -(8 + Math.random() * 12),
+        size: 5 + Math.random() * 6,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.3
+      });
+    }
+
+    var start = null;
+    function frame(t) {
+      if (!start) start = t;
+      var elapsed = t - start;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (var j = 0; j < pieces.length; j++) {
+        var p = pieces[j];
+        p.vy += 0.35;
+        p.vx *= 0.99;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, 1 - elapsed / 3800);
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        ctx.restore();
+      }
+      if (elapsed < 3800) requestAnimationFrame(frame);
+      else canvas.style.display = 'none';
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  setLang('ru');
+</script>
+</body>
+</html>
